@@ -1,0 +1,23 @@
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: no-cache
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/mediapipe/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/mediapipe/wasm/vision_wasm_internal.wasm
+  Content-Type: application/wasm
+
+/mediapipe/wasm/vision_wasm_module_internal.wasm
+  Content-Type: application/wasm
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: microphone=(), camera=(self), midi=(self)
