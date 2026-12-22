@@ -11,6 +11,7 @@ instruments drawn on screen and every hit is velocity-sensitive and synthesized 
 | | |
 |---|---|
 | **19 kits · 142 instruments** | Rock/pop kit, Electronic 808/909, Afro-Cuban & Latin, Brazilian samba, West African, Middle Eastern, Indian classical & folk, Taiko & East Asian temple, **Mayan / Aztec / Mexican ancestral** (huēhuētl, teponaztli, tunk'ul, áyotl, ayoyotes, quijada…), Orchestral, Body & street, Marimba, **Marimba Chiapaneca** (with *charleo* buzz), Xylophone, Vibraphone, Glockenspiel, Kalimba, double Steel Pans, Handpan (D Kurd) |
+| **Finger = drumstick** | Your index finger becomes the stick: knuckle = handle, fingertip = stick tip that hits (default). Optional: all five fingertips, long virtual stick, or palm |
 | **Motion tracking** | MediaPipe HandLandmarker (2 hands) + optional PoseLandmarker (knee stomps → kick / hi-hat / surdo / huēhuētl). Local WASM + models, GPU→CPU fallback, works offline |
 | **Gestures** | Strike (down-stroke, velocity = speed), Shake (maracas, shekere, ayoyotes, ghungroo…), Scrape (güiro, reco-reco, raspador, washboard), Clap (palms together), Stomp (knee drop), **height = pitch** (talking drum, cuíca, bayan, timpani pedal, 808 bass) |
 | **Zones** | Djembe bass/tone/slap, tabla tun/tin/na, ride bell/bow, snare head/rim, taiko don/ka, darbuka doum/tek, cajón slap/bass, slit-drum tongues |
@@ -24,7 +25,7 @@ instruments drawn on screen and every hit is velocity-sensitive and synthesized 
 ```bash
 npm install
 npm run dev        # http://localhost:4177
-npm test           # 50 unit tests (catalog integrity, layouts, hit detection, gestures, coach)
+npm test           # 52 unit tests (catalog integrity, layouts, hit detection, gestures, coach)
 npm run build
 ```
 

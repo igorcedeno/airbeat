@@ -33,11 +33,42 @@ export interface TrackFrame {
 
 export type TrackerState = 'idle' | 'loading' | 'ready' | 'error';
 
-export type StrikeMode = 'index' | 'palm' | 'stick';
+/**
+ * index   – the index finger IS the drumstick; its fingertip is the stick tip (default)
+ * fingers – every finger is a stick; all five fingertips hit (hand drums, kalimba, marimba runs)
+ * stick   – long virtual drumstick extending out of the fist
+ * palm    – palm centre (slaps)
+ */
+export type StrikeMode = 'index' | 'fingers' | 'palm' | 'stick';
+
+export interface StrikeTip {
+  /** the hitting point (stick tip) */
+  tip: P2;
+  /** butt of the stick (finger knuckle) – used to draw the finger as a drumstick */
+  base: P2 | null;
+  /** stable id suffix */
+  key: string;
+}
+
+const FINGERS: Array<[tip: number, base: number, key: string]> = [
+  [8, 5, 'i'],
+  [12, 9, 'm'],
+  [16, 13, 'r'],
+  [20, 17, 'p'],
+  [4, 2, 't'],
+];
+
+/** All hitting points of a hand for a strike mode */
+export function strikeTips(lm: P2[], mode: StrikeMode, aspect: number): StrikeTip[] {
+  if (mode === 'index') return [{ tip: lm[8], base: lm[5], key: 'i' }];
+  if (mode === 'fingers') return FINGERS.map(([t, b, k]) => ({ tip: lm[t], base: lm[b], key: k }));
+  if (mode === 'stick') return [{ tip: strikePoint(lm, 'stick', aspect), base: lm[9], key: 's' }];
+  return [{ tip: strikePoint(lm, 'palm', aspect), base: null, key: 'p' }];
+}
 
 /** The point that "hits" for each strike mode (display-space, normalized 0..1) */
 export function strikePoint(lm: P2[], mode: StrikeMode, aspect: number): P2 {
-  if (mode === 'index') return lm[8];
+  if (mode === 'index' || mode === 'fingers') return lm[8];
   const palm = {
     x: (lm[0].x + lm[5].x + lm[9].x + lm[13].x + lm[17].x) / 5,
     y: (lm[0].y + lm[5].y + lm[9].y + lm[13].y + lm[17].y) / 5,

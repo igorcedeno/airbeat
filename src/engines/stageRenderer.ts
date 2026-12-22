@@ -29,8 +29,8 @@ export interface FloatText {
 export interface HandViz {
   label: 'Left' | 'Right';
   landmarks: P2[];
-  tip: P2;
-  trail: P2[];
+  tips: Array<{ tip: P2; base: P2 | null }>;
+  trails: P2[][];
 }
 
 export interface Approach {
@@ -927,41 +927,54 @@ export function drawStage(ctx: CanvasRenderingContext2D, s: RenderState) {
       ctx.arc(x, y, 2.2, 0, Math.PI * 2);
       ctx.fill();
     }
-    const [tx, ty] = P(h.tip);
-    if (s.mode === 'stick') {
-      const [bx, by] = P(h.landmarks[9]);
-      const sg = ctx.createLinearGradient(bx, by, tx, ty);
-      sg.addColorStop(0, '#92400e');
-      sg.addColorStop(1, '#fde68a');
-      ctx.strokeStyle = sg;
-      ctx.lineCap = 'round';
-      ctx.lineWidth = Math.max(4, unit * 0.014);
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.lineTo(tx, ty);
-      ctx.stroke();
-    }
-    // trail
-    if (h.trail.length > 1) {
-      ctx.lineCap = 'round';
-      for (let i = 1; i < h.trail.length; i++) {
-        const a = i / h.trail.length;
+    // trails (motion streaks behind each stick tip)
+    ctx.lineCap = 'round';
+    for (const trail of h.trails) {
+      for (let i = 1; i < trail.length; i++) {
+        const a = i / trail.length;
         ctx.strokeStyle = shade(col, 0.2, a * 0.6);
         ctx.lineWidth = 2 + a * 5;
         ctx.beginPath();
-        ctx.moveTo(h.trail[i - 1].x, h.trail[i - 1].y);
-        ctx.lineTo(h.trail[i].x, h.trail[i].y);
+        ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
+        ctx.lineTo(trail[i].x, trail[i].y);
         ctx.stroke();
       }
     }
-    const tg = ctx.createRadialGradient(tx, ty, 0, tx, ty, unit * 0.035);
-    tg.addColorStop(0, '#ffffff');
-    tg.addColorStop(0.4, col);
-    tg.addColorStop(1, shade(col, 0, 0));
-    ctx.fillStyle = tg;
-    ctx.beginPath();
-    ctx.arc(tx, ty, unit * 0.035, 0, Math.PI * 2);
-    ctx.fill();
+    const many = h.tips.length > 1;
+    for (const { tip, base } of h.tips) {
+      const [tx, ty] = P(tip);
+      if (base) {
+        // the finger rendered as a drumstick: wooden shaft from knuckle to fingertip
+        const [bx, by] = P(base);
+        const sg = ctx.createLinearGradient(bx, by, tx, ty);
+        sg.addColorStop(0, 'rgba(146,64,14,0.95)');
+        sg.addColorStop(0.6, 'rgba(217,119,6,0.95)');
+        sg.addColorStop(1, 'rgba(253,230,138,1)');
+        ctx.strokeStyle = sg;
+        ctx.lineWidth = Math.max(many ? 3 : 5, unit * (many ? 0.009 : 0.016));
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+      }
+      // glowing stick tip = the hitting point
+      const rr = unit * (many ? 0.022 : 0.032);
+      const tg = ctx.createRadialGradient(tx, ty, 0, tx, ty, rr * 1.6);
+      tg.addColorStop(0, '#ffffff');
+      tg.addColorStop(0.35, col);
+      tg.addColorStop(1, shade(col, 0, 0));
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.arc(tx, ty, rr * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = shade(col, -0.3);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(tx, ty, rr * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
   }
 

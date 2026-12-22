@@ -24,14 +24,14 @@ import { DrumSynth } from './engines/drumSynth';
 import { STRINGS, type Lang } from './engines/i18n';
 import { INSTRUMENTS, KIT_MAP, KITS, PAD_KEYS, instrumentCount, resolveZone, type Kit } from './engines/percussionCatalog';
 import { ClapDetector, StompDetector, StrikeDetector, layoutPads, padAt, relPos, type HitKind, type PadGeom } from './engines/strikeDetector';
-import { MotionTracker, palmCenter, strikePoint, type P2 } from './engines/motionTracker';
+import { MotionTracker, palmCenter, strikeTips, type P2 } from './engines/motionTracker';
 import { Transport, accuracy, type CoachStats, type Judgement, type LooperState } from './engines/transport';
 import { MidiOut, type MidiPort } from './engines/midiOut';
 import { drawStage, padNames, shortName, type FloatText, type HandViz, type Ripple } from './engines/stageRenderer';
 import { HelpModal, InstrumentsPanel, KitPicker, LegalModal, SettingsPanel, type SettingsValues } from './components/Panels';
 
 const JUDGE_COLOR: Record<Judgement, string> = { perfect: '#4ade80', good: '#22d3ee', ok: '#facc15', miss: '#f87171' };
-const LS_KEY = 'airbeat-settings-v1';
+const LS_KEY = 'airbeat-settings-v2';
 
 function loadSettings(): Partial<SettingsValues & { lang: Lang; kitId: string }> {
   try {
@@ -51,7 +51,7 @@ export default function App() {
   const [kitId, setKitId] = useState<string>(saved.kitId && KIT_MAP[saved.kitId] ? saved.kitId : 'rock');
   const kit = KIT_MAP[kitId];
   const [settings, setSettings] = useState<SettingsValues>({
-    mode: saved.mode ?? 'stick',
+    mode: saved.mode ?? 'index',
     sensitivity: saved.sensitivity ?? 0.6,
     feet: saved.feet ?? false,
     camMode: saved.camMode ?? 'show',
@@ -96,6 +96,7 @@ export default function App() {
   const ripplesRef = useRef<Ripple[]>([]);
   const floatsRef = useRef<FloatText[]>([]);
   const trailsRef = useRef<Record<string, P2[]>>({});
+  const handPadRef = useRef<Record<string, number>>({});
   const liveRef = useRef({ settings, kit, lastHud: 0, frames: 0, fpsT: 0, fps: 0, last: '', vel: 0, hands: 0 });
   liveRef.current.settings = settings;
   liveRef.current.kit = kit;
@@ -336,11 +337,22 @@ export default function App() {
         const fr = tracker.detect(video, now, s.mirrored, s.feet);
         if (fr.fresh) {
           live.frames++;
-          const points = fr.hands.map((h) => {
-            const tip = strikePoint(h.landmarks, s.mode, st.aspect);
-            return { id: h.label, x: tip.x * st.W, y: tip.y * st.H, t: now };
-          });
-          for (const hit of detectorRef.current.update(points, geoms, st.unit)) triggerPad(hit.geom, hit.velocity, hit.kind, hit.x, hit.y);
+          const points = fr.hands.flatMap((h) =>
+            strikeTips(h.landmarks, s.mode, st.aspect).map((tp) => ({ id: `${h.label}:${tp.key}`, x: tp.tip.x * st.W, y: tp.tip.y * st.H, t: now }))
+          );
+          // several fingertips of one hand landing on the same pad together = one hit (keep the strongest)
+          const best = new Map<string, ReturnType<StrikeDetector['update']>[number]>();
+          for (const hit of detectorRef.current.update(points, geoms, st.unit)) {
+            const key = `${hit.pointId.split(':')[0]}|${hit.geom.index}|${hit.kind}`;
+            const prev = best.get(key);
+            if (!prev || hit.velocity > prev.velocity) best.set(key, hit);
+          }
+          for (const [key, hit] of best) {
+            const last = handPadRef.current[key] ?? 0;
+            if (s.mode === 'fingers' && hit.kind === 'strike' && now - last < 90) continue;
+            handPadRef.current[key] = now;
+            triggerPad(hit.geom, hit.velocity, hit.kind, hit.x, hit.y);
+          }
           for (const p of points) {
             const tr = (trailsRef.current[p.id] ??= []);
             tr.push({ x: p.x, y: p.y });
@@ -372,7 +384,8 @@ export default function App() {
           }
         }
         for (const h of fr.hands) {
-          hands.push({ label: h.label, landmarks: h.landmarks, tip: strikePoint(h.landmarks, s.mode, st.aspect), trail: trailsRef.current[h.label] ?? [] });
+          const tips = strikeTips(h.landmarks, s.mode, st.aspect);
+          hands.push({ label: h.label, landmarks: h.landmarks, tips, trails: tips.map((tp) => trailsRef.current[`${h.label}:${tp.key}`] ?? []) });
         }
         live.hands = fr.hands.length;
       }
@@ -576,8 +589,6 @@ export default function App() {
       tr.setPattern(null);
       tr.bpm = bpm;
     }
-    const rec = KIT_MAP[id].recommendedMode;
-    if (rec) setSettings((s) => ({ ...s, mode: rec }));
   };
 
   // looper

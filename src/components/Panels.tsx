@@ -165,7 +165,8 @@ export function SettingsPanel({
         <section className="space-y-3">
           <h3 className="text-xs font-bold uppercase tracking-widest text-stone-400">{t.tracking}</h3>
           <div className="text-sm text-stone-300">{t.hitWith}</div>
-          {seg<StrikeMode>(v.mode, [['index', `☝️ ${t.modeIndex}`], ['palm', `✋ ${t.modePalm}`], ['stick', `🥢 ${t.modeStick}`]], (x) => set('mode', x))}
+          {seg<StrikeMode>(v.mode, [['index', `☝️ ${t.modeIndex}`], ['fingers', `🖐️ ${t.modeFingers}`], ['stick', `🥢 ${t.modeStick}`], ['palm', `✋ ${t.modePalm}`]], (x) => set('mode', x))}
+          <p className="text-xs text-stone-400">{t.modeHint}</p>
           {slider(t.sensitivity, v.sensitivity, 0, 1, 0.05, (x) => set('sensitivity', x), (x) => `${Math.round(x * 100)}%`)}
           <label className="flex items-start gap-3 rounded-lg bg-stone-800/60 p-3">
             <input type="checkbox" className="mt-1 h-4 w-4 accent-amber-500" checked={v.feet} onChange={(e) => set('feet', e.target.checked)} />

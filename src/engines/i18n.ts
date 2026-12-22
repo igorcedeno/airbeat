@@ -7,7 +7,7 @@ export type Lang = 'en' | 'es';
 const EN = {
   tagline: 'Play drums & world percussion in the air',
   intro:
-    'Your camera tracks your hands, fingertips, virtual drumsticks and knees. Strike the instruments you see on screen — every hit is velocity-sensitive and synthesized live on your device.',
+    'Your camera tracks your hands: each index finger becomes a drumstick and its fingertip is the stick tip. Strike the instruments you see on screen — every hit is velocity-sensitive and synthesized live on your device.',
   startCam: 'Start camera & play',
   startNoCam: 'Play with touch / keyboard only',
   privacy: '100% on-device: video never leaves your device. No account, no uploads.',
@@ -22,9 +22,11 @@ const EN = {
   settings: 'Settings',
   tracking: 'Tracking',
   hitWith: 'Hit with',
-  modeIndex: 'Fingertip',
+  modeIndex: 'Finger = stick',
+  modeFingers: 'All fingertips',
+  modeHint: 'Your index finger becomes the drumstick: the knuckle is the handle and the fingertip is the stick tip that hits.',
   modePalm: 'Palm',
-  modeStick: 'Virtual stick',
+  modeStick: 'Long stick',
   sensitivity: 'Sensitivity',
   feet: 'Foot pedals (knee tracking)',
   feetHint: 'Lift a knee and drop it fast to stomp. Step back so your knees are visible.',
@@ -74,7 +76,7 @@ const EN = {
   pitch: 'height = pitch',
   help: 'How to play',
   helpLines: [
-    'Strike DOWN through an instrument — faster = louder.',
+    'Your index finger is the drumstick — the fingertip is the stick tip. Strike DOWN through an instrument; faster = louder.',
     'Shakers: shake your hand inside them. Güiro / scrapers: rub across them.',
     'Many drums have zones (center / edge / rim) with different strokes.',
     '↕ instruments change pitch with the height of your hand.',
@@ -90,7 +92,7 @@ const EN = {
 const ES: typeof EN = {
   tagline: 'Toca batería y percusiones del mundo en el aire',
   intro:
-    'Tu cámara sigue tus manos, yemas de los dedos, baquetas virtuales y rodillas. Golpea los instrumentos que ves en pantalla: cada golpe responde a la fuerza y se sintetiza en vivo en tu dispositivo.',
+    'Tu cámara sigue tus manos: cada dedo índice se convierte en una baqueta y la yema del dedo es la punta. Golpea los instrumentos que ves en pantalla: cada golpe responde a la fuerza y se sintetiza en vivo en tu dispositivo.',
   startCam: 'Activar cámara y tocar',
   startNoCam: 'Tocar solo con pantalla táctil / teclado',
   privacy: '100 % en el dispositivo: el video nunca sale de tu equipo. Sin cuenta, sin subidas.',
@@ -105,9 +107,11 @@ const ES: typeof EN = {
   settings: 'Ajustes',
   tracking: 'Seguimiento',
   hitWith: 'Golpear con',
-  modeIndex: 'Yema del dedo',
+  modeIndex: 'Dedo = baqueta',
+  modeFingers: 'Todas las yemas',
+  modeHint: 'Tu dedo índice se convierte en la baqueta: el nudillo es el mango y la yema del dedo es la punta que golpea.',
   modePalm: 'Palma',
-  modeStick: 'Baqueta virtual',
+  modeStick: 'Baqueta larga',
   sensitivity: 'Sensibilidad',
   feet: 'Pedales (seguimiento de rodillas)',
   feetHint: 'Levanta una rodilla y bájala rápido para pisar. Aléjate para que se vean tus rodillas.',
@@ -157,7 +161,7 @@ const ES: typeof EN = {
   pitch: 'altura = tono',
   help: 'Cómo tocar',
   helpLines: [
-    'Golpea HACIA ABAJO a través del instrumento: más rápido = más fuerte.',
+    'Tu dedo índice es la baqueta: la yema es la punta. Golpea HACIA ABAJO a través del instrumento; más rápido = más fuerte.',
     'Sonajas y maracas: agita la mano dentro. Güiro / raspadores: frota a lo largo.',
     'Muchos tambores tienen zonas (centro / orilla / aro) con golpes distintos.',
     'Los instrumentos ↕ cambian de tono con la altura de tu mano.',

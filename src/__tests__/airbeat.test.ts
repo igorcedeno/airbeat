@@ -3,6 +3,7 @@ import { INSTRUMENTS, KITS, KIT_MAP, instrumentCount, noteMidi, noteName, resolv
 import { ClapDetector, StompDetector, StrikeDetector, contains, layoutPads, type PadGeom } from '../engines/strikeDetector';
 import { Transport } from '../engines/transport';
 import type { DrumSynth } from '../engines/drumSynth';
+import { strikeTips } from '../engines/motionTracker';
 
 const W = 1600;
 const H = 900;
@@ -162,6 +163,21 @@ describe('gesture detectors', () => {
     const ys = [700, 680, 640, 600, 580, 575, 610, 670, 720];
     const out = ys.map((y, i) => s.update('R', y, 1000 + i * 33, 900)).filter(Boolean);
     expect(out.length).toBe(1);
+  });
+});
+
+describe('finger = drumstick', () => {
+  const lm = Array.from({ length: 21 }, (_, i) => ({ x: 0.5 + i * 0.001, y: 0.5 - i * 0.01 }));
+  it('index mode: the index finger is the stick (knuckle → fingertip)', () => {
+    const tips = strikeTips(lm, 'index', 16 / 9);
+    expect(tips).toHaveLength(1);
+    expect(tips[0].tip).toBe(lm[8]);
+    expect(tips[0].base).toBe(lm[5]);
+  });
+  it('fingers mode: all five fingertips hit', () => {
+    const tips = strikeTips(lm, 'fingers', 16 / 9);
+    expect(tips.map((t) => t.tip)).toEqual([lm[8], lm[12], lm[16], lm[20], lm[4]]);
+    expect(new Set(tips.map((t) => t.key)).size).toBe(5);
   });
 });
 
